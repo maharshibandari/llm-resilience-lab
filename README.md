@@ -40,6 +40,18 @@ python3 -m llm_resilience_lab run     # the full comparison, about four seconds
 No install, no key, no network. `run --json` prints the same numbers as JSON, and
 `run --md-out bench/results.md` writes the Markdown table.
 
+There is also a 40-line example you can edit and rerun:
+
+```bash
+$ python3 examples/try_it.py
+24 requests, 8 in flight, server limit 3, timeout 150 ms
+
+naive      3/24 ok, 24 attempts, peak in flight 4
+           21 x http 429
+
+resilient  24/24 ok, 32 attempts, peak in flight 4
+```
+
 ## What it measures
 
 ```
@@ -180,6 +192,7 @@ with FaultServer(seed=7) as server:
 llm_resilience_lab/   simulator.py (fault plan + server), client.py (transport,
                       limiter, breaker, both clients), benchmark.py, report.py, cli.py
 bench/results.md      the committed benchmark output
+examples/try_it.py    both clients against the fault server, in 40 lines
 tests/                unittest suite
 ```
 
