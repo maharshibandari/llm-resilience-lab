@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: unit tests
+        run: python -m unittest discover -s tests -t . -v
+      - name: the demo runs end to end
+        run: python -m llm_resilience_lab demo
+      - name: the resilient client does at least as well as the naive one
+        run: |
+          python -m llm_resilience_lab run --requests 40 --repeats 1 --json > /tmp/run.json
+          python - <<'PY'
+          import json
+          payload = json.load(open("/tmp/run.json"))
+          for scenario in payload["scenarios"]:
+              naive = scenario["runs"]["naive"][0]["success_rate"]
+              resilient = scenario["runs"]["resilient"][0]["success_rate"]
+              print(f"{scenario['label']}: naive {naive:.0%}, resilient {resilient:.0%}")
+              assert resilient >= naive, (scenario["label"], naive, resilient)
+          print("both scenarios hold")
+          PY

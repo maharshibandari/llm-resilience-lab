@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-resilience-lab"
+version = "1.0.0"
+description = "A local OpenAI-compatible server that fails on purpose, and resilient LLM clients measured against it"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Maharshi Bandari" }]
+keywords = ["llm", "resilience", "chaos-engineering", "retries", "circuit-breaker", "rate-limit"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.12",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+]
+dependencies = []
+
+[project.scripts]
+llm-resilience-lab = "llm_resilience_lab.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/maharshibandari/llm-resilience-lab"
+
+[tool.setuptools]
+packages = ["llm_resilience_lab"]
