@@ -243,11 +243,10 @@ class ResilientClient:
         self.limiter.acquire()
         try:
             while attempts < self.config.max_attempts:
-                attempts += 1
                 if not self.breaker.allow():
                     last_error = "circuit open"
-                    time.sleep(min(self.config.breaker_cooldown, 0.05))
-                    continue
+                    break
+                attempts += 1
                 response = self.transport.post(prompt)
                 self.breaker.record(response.ok)
                 if response.ok:
@@ -258,6 +257,9 @@ class ResilientClient:
                     break
                 if response.status == 429:
                     self.limiter.on_throttle()
+                if attempts >= self.config.max_attempts:
+                    break
+                if response.status == 429:
                     time.sleep((response.retry_after or 0.0) + self._jitter(attempts))
                 else:
                     time.sleep(self._jitter(attempts))
